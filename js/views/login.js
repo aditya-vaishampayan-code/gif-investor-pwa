@@ -1,0 +1,46 @@
+import { login } from '../state.js';
+
+export function render(container, params, ctx) {
+  container.innerHTML = `
+    <div class="login-screen">
+      <div class="login-hero">
+        <p class="h1">Every great institution begins with a single conversation.</p>
+        <p class="tagline">Log in to review the shortlist and allocate your investment interest.</p>
+        <form id="login-form">
+          <input class="field" id="name" placeholder="Full name" autocomplete="name" />
+          <input class="field" id="email" type="email" placeholder="Email address" autocomplete="email" />
+          <input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password" />
+          <p class="error-text" id="login-error" style="display:none"></p>
+          <button class="btn btn-primary" type="submit" style="margin-top:7px">Start Investing</button>
+        </form>
+      </div>
+      <div class="login-foot">
+        <p>Demo build — any credentials accepted. Data stored locally, not transmitted.</p>
+      </div>
+    </div>
+  `;
+
+  const form = container.querySelector('#login-form');
+  const errorEl = container.querySelector('#login-error');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = container.querySelector('#name').value;
+    const email = container.querySelector('#email').value;
+    const password = container.querySelector('#password').value;
+
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      errorEl.textContent = 'Please complete all fields.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    try {
+      login({ name, email });
+      ctx.navigate('/');
+    } catch (err) {
+      errorEl.textContent = err.message;
+      errorEl.style.display = 'block';
+    }
+  });
+}
