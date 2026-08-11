@@ -1,6 +1,6 @@
 import { startups } from '../data/startups.js';
 import { getRatings } from '../state.js';
-import { chevronLeft } from '../components/icons.js';
+import { arrowLeft } from '../components/icons.js';
 
 export function render(container, params, ctx) {
   const ratings = getRatings();
@@ -19,11 +19,11 @@ export function render(container, params, ctx) {
 
   container.innerHTML = `
     <div class="rate-top">
-      <button class="back-link" id="back-btn" type="button">${chevronLeft} Back</button>
+      <button class="back-circle" id="back-btn" type="button" aria-label="Back">${arrowLeft}</button>
     </div>
-    <div class="section" style="padding-top:0">
+    <div class="section-title on-grad" style="padding-top:0">
       <p class="h1">Live Leaderboard</p>
-      <p class="muted" style="margin-top:6px;font-size:13px">State of the room.</p>
+      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--white-70)">State of the room.</p>
     </div>
     <div class="raters-strip">
       <div class="num">${totalRaters}</div>

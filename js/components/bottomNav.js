@@ -11,7 +11,7 @@ export function renderBottomNav(container, { active }) {
   container.innerHTML = TABS.map(
     (tab) => `
     <button class="nav-tab${tab.key === active ? ' active' : ''}" data-href="${tab.href}" type="button">
-      ${tab.icon}
+      <span class="nav-icon">${tab.icon}</span>
       <span>${tab.label}</span>
     </button>`
   ).join('');

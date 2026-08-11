@@ -1,32 +1,36 @@
 const events = [
-  { time: '11:00 PM', lines: ['Ancient', 'Medicine'], slug: 'ancient-medicine' },
-  { time: '12:30 AM', lines: ['XYZ'], slug: 'xyz' },
+  { time: '11:00 PM – 1:00 AM', lines: ['Ancient', 'Medicine'], slug: 'ancient-medicine', desc: 'A curated late-night summit for founders & investors.', mood: 'photo-mood-night' },
+  { time: '11:00 PM – 1:00 AM', lines: ['XYZ'], slug: 'xyz', desc: 'The forum’s closing night showcase.', mood: 'photo-mood-vr' },
 ];
 
 export function render(container, params, ctx) {
   container.innerHTML = `
-    <div class="section-title">
-      <p class="eyebrow">Happening Now</p>
+    <div class="search-bar-wrap">
+      <input class="search-bar" placeholder="Discover" />
     </div>
-    <div class="section">
-      <button class="live-card" id="gala-card" type="button">
-        <span class="live-badge"><span class="live-dot"></span>PITCH NIGHT · LIVE</span>
-        <p class="h2">Pitch Night Gala</p>
+    <div class="hero-card">
+      <span class="hero-live-badge"><span class="dot"></span>LIVE</span>
+      <p class="eyebrow eyebrow-on-grad" style="margin-bottom:2px">Happening Now</p>
+      <button class="photo photo-mood-hall hero-photo" id="gala-card" type="button" style="width:100%;border:none;padding:16px;text-align:left"></button>
+      <div class="white-panel">
+        <p class="title">Pitch Night Gala</p>
         <p class="sub">All 10 Startups</p>
-        <span class="cta">All 10 Startups →</span>
-      </button>
+      </div>
     </div>
-    <div class="section-title">
-      <p class="eyebrow">Later Tonight</p>
+    <div class="later-tonight-title">
+      <p class="eyebrow eyebrow-on-grad">Later Tonight</p>
     </div>
-    <div class="section">
+    <div class="later-scroll">
       ${events
         .map(
           (e) => `
-        <button class="event-row" data-slug="${e.slug}" type="button">
-          <span class="time">${e.time}</span>
-          <span class="name">${e.lines.join(' ')}</span>
-          <span class="status">Coming Soon</span>
+        <button class="later-card" data-slug="${e.slug}" type="button">
+          <div class="photo ${e.mood}"></div>
+          <div class="body">
+            <p class="name">${e.lines.join(' ')}</p>
+            <p class="desc">${e.desc}</p>
+            <span class="time-badge">${e.time}</span>
+          </div>
         </button>`
         )
         .join('')}

@@ -1,8 +1,9 @@
 import { getStartup } from '../data/startups.js';
 import { getRating, lockRating } from '../state.js';
-import { amountForScore, formatShort, formatFull, noteId } from '../format.js';
+import { amountForScore, formatShort, noteId } from '../format.js';
 import { openConfirmModal } from '../components/confirmModal.js';
-import { chevronLeft } from '../components/icons.js';
+import { arrowLeft } from '../components/icons.js';
+import { avatarMarkup, wireAvatar } from '../components/heroTop.js';
 
 export function render(container, { id }, ctx) {
   const startup = getStartup(id);
@@ -20,21 +21,22 @@ export function render(container, { id }, ctx) {
   container.innerHTML = `
     <div class="rate-screen">
       <div class="rate-top">
-        <button class="back-link" id="back-btn" type="button">${chevronLeft} Back</button>
+        <button class="back-circle" id="back-btn" type="button" aria-label="Back">${arrowLeft}</button>
+        ${avatarMarkup()}
       </div>
       <p class="rate-name">${startup.name}</p>
+      <p class="rate-star">★</p>
       <div class="rate-score">
         <span class="num" id="score-num"></span><span class="of10">/10</span>
       </div>
-      <p class="rate-amount" id="amount-label"></p>
-      <div class="note-stack" id="note-stack"></div>
+      <p class="rate-lockins">Total Lock-ins</p>
+      <span class="rate-amount-pill" id="amount-label"></span>
+      <div class="cash-stack" id="cash-stack"></div>
       <div class="rate-controls">
         <div class="slider-row">
+          <span class="end-label">Pass</span>
           <input type="range" class="score-slider" id="score-slider" min="1" max="10" step="1" value="5" aria-label="Investment interest from 1 to 10" />
-        </div>
-        <div class="quick-row">
-          <button class="quick-btn" id="pass-btn" type="button">Pass</button>
-          <button class="quick-btn" id="allin-btn" type="button">All in</button>
+          <span class="end-label">All In</span>
         </div>
         <button class="btn btn-primary" id="lock-btn" type="button">Lock it in</button>
       </div>
@@ -43,7 +45,7 @@ export function render(container, { id }, ctx) {
 
   const scoreNumEl = container.querySelector('#score-num');
   const amountLabelEl = container.querySelector('#amount-label');
-  const stackEl = container.querySelector('#note-stack');
+  const stackEl = container.querySelector('#cash-stack');
   const sliderEl = container.querySelector('#score-slider');
 
   function updateUI() {
@@ -51,40 +53,23 @@ export function render(container, { id }, ctx) {
     amountLabelEl.textContent = formatShort(amountForScore(score));
     sliderEl.value = score;
 
-    let cards = '';
-    for (let i = 1; i <= score; i++) {
-      const amt = amountForScore(i);
-      cards += `
-        <div class="note-card">
-          <div class="row1">
-            <span class="dollar">$</span>
-            <span class="amt-num">${amt}</span>
-            <span class="amt-full">${formatFull(amt)}</span>
-          </div>
-          <div class="note-meta">
-            <span>Forum Note · Series II</span>
-            <span>${noteId(i - 1)}</span>
-          </div>
-          <div class="note-meta">
-            <span></span>
-            <span>GIF · ${i}</span>
-          </div>
-        </div>`;
-    }
-    stackEl.innerHTML = cards;
+    const amt = amountForScore(score);
+    stackEl.innerHTML = `
+      <div class="cash-note">
+        <div class="row1">
+          <span class="amt-sm">${formatShort(amt)}</span>
+          <span class="label">Forum Note · Series II</span>
+        </div>
+        <div class="amt-big"><span class="sym">$</span><span class="num">${amt}</span></div>
+        <div class="foot">
+          <span>${noteId(score - 1)}</span>
+          <span>GIF : ${score}</span>
+        </div>
+      </div>`;
   }
 
   sliderEl.addEventListener('input', () => {
     score = Number(sliderEl.value);
-    updateUI();
-  });
-
-  container.querySelector('#pass-btn').addEventListener('click', () => {
-    score = 1;
-    updateUI();
-  });
-  container.querySelector('#allin-btn').addEventListener('click', () => {
-    score = 10;
     updateUI();
   });
 
@@ -102,5 +87,6 @@ export function render(container, { id }, ctx) {
     });
   });
 
+  wireAvatar(container, ctx);
   updateUI();
 }

@@ -1,6 +1,7 @@
 import { events } from '../data/events.js';
 import { initials } from '../format.js';
-import { chevronLeft } from '../components/icons.js';
+import { arrowLeft } from '../components/icons.js';
+import { avatarMarkup, wireAvatar } from '../components/heroTop.js';
 
 export function render(container, { slug }, ctx) {
   const event = events[slug];
@@ -10,50 +11,59 @@ export function render(container, { slug }, ctx) {
   }
 
   container.innerHTML = `
-    <div class="rate-top">
-      <button class="back-link" id="back-btn" type="button">${chevronLeft} Back</button>
-    </div>
-    <div class="detail-hero">
-      <span class="event-hero-badge">Coming Soon</span>
-      <p class="muted" style="font-size:13px;margin-bottom:6px">${event.dateLabel}</p>
-      <p class="h1">${event.titleLines.join(' ')}</p>
-    </div>
-    <div class="section">
-      <p class="description" style="margin-top:18px">${event.description}</p>
-
-      <div class="info-box">
-        <span class="lbl">Venue</span>
-        <span class="val">${event.venue.name}<br>${event.venue.detail}</span>
+    <div class="detail-hero-photo">
+      <div class="photo photo-mood-night" style="height:260px"></div>
+      <div class="gala-hero-top">
+        <button class="back-circle" id="back-btn" type="button" aria-label="Back">${arrowLeft}</button>
+        ${avatarMarkup()}
       </div>
-      <div class="info-box">
-        <span class="lbl">Format</span>
-        <span class="val">${event.format.name}<br>${event.format.detail}</span>
+      <div class="event-badges">
+        <span class="event-badge">Coming Soon</span>
+        <span class="event-badge">${event.dateLabel}</span>
       </div>
+      <div class="titles">
+        <p class="h1">${event.titleLines.join(' ')}</p>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="section" style="padding-top:20px">
+        <p class="description">${event.description}</p>
 
-      ${
-        event.lineup.length
-          ? `
+        <div class="info-card-pair">
+          <div class="info-card">
+            <p class="lbl">Venue</p>
+            <p class="val">${event.venue.name}</p>
+            <p class="detail">${event.venue.detail}</p>
+          </div>
+          <div class="info-card">
+            <p class="lbl">Format</p>
+            <p class="val">${event.format.name}</p>
+            <p class="detail">${event.format.detail}</p>
+          </div>
+        </div>
+
+        ${
+          event.lineup.length
+            ? `
         <p class="eyebrow" style="margin:22px 0 4px">Confirmed Lineup</p>
         ${event.lineup
           .map(
-            (l) => `
-          <div class="founder-row">
-            <div class="mono mono-sm" style="background:#1B1714;color:#FFFFFF">${initials(l.name)}</div>
+            (l, i) => `
+          <div class="lineup-row">
+            <div class="mono mono-sm" style="background:${i % 2 === 0 ? 'var(--orange)' : 'var(--ink)'};color:#fff">${initials(l.name)}</div>
             <div class="info">
               <div class="name">${l.name}</div>
-              <div class="role">${l.stage}</div>
+              <div class="stage">${l.stage}</div>
             </div>
           </div>`
           )
           .join('')}
       `
-          : ''
-      }
+            : ''
+        }
 
-      <div class="ticket-card" style="margin:22px 0 0;padding:16px">
-        <p class="ready" style="margin-bottom:0">Your ticket is ready. ${event.readyLabel}.</p>
-        <div class="code-box" style="margin-top:12px">
-          <p class="lbl">GATE ENTRY CODE</p>
+        <div class="ready-box">
+          <p class="msg">${event.readyMessage}</p>
           <p class="code">${event.gateCode}</p>
         </div>
       </div>
@@ -61,4 +71,5 @@ export function render(container, { slug }, ctx) {
   `;
 
   container.querySelector('#back-btn').addEventListener('click', () => history.back());
+  wireAvatar(container, ctx);
 }

@@ -1,43 +1,60 @@
 import { startups } from '../data/startups.js';
 import { getRatings } from '../state.js';
-import { chevronLeft } from '../components/icons.js';
+import { amountForScore, formatShort, moodForSector, galaSlot } from '../format.js';
+import { arrowLeft } from '../components/icons.js';
+import { avatarMarkup, wireAvatar } from '../components/heroTop.js';
 
 export function render(container, params, ctx) {
   const ratings = getRatings();
   const ratedCount = Object.keys(ratings).length;
+  const picks = Object.entries(ratings)
+    .map(([id, r]) => ({ startup: startups.find((s) => s.id === id), ...r }))
+    .filter((p) => p.startup);
+  const total = picks.reduce((sum, p) => sum + amountForScore(p.score), 0);
 
   container.innerHTML = `
-    <div class="rate-top">
-      <button class="back-link" id="back-btn" type="button">${chevronLeft} Back</button>
-    </div>
-    <div class="section" style="padding-top:0">
-      <p class="eyebrow" style="margin-bottom:8px">Live Now</p>
-      <p class="h1">Pitch Night Gala</p>
+    <div class="gala-hero">
+      <div class="photo photo-mood-hall"></div>
+      <div class="gala-hero-top">
+        <button class="back-circle" id="back-btn" type="button" aria-label="Back">${arrowLeft}</button>
+        ${avatarMarkup()}
+      </div>
+      <div class="gala-hero-bottom">
+        <span class="live-tag"><span class="dot"></span>LIVE NOW</span>
+        <p class="h1">Pitch Night Gala</p>
+      </div>
     </div>
     <div class="gala-stats">
-      <div class="stat-pill">
-        <div class="num">1</div>
-        <div class="lbl">Investors</div>
-      </div>
-      <div class="stat-pill">
-        <div class="num">${ratedCount}/10</div>
-        <div class="lbl">Your Picks</div>
-      </div>
+      <div class="stat-pill"><div class="num">1</div><div class="lbl">Investors</div></div>
+      <div class="stat-pill"><div class="num">${ratedCount}/10</div><div class="lbl">Your Picks</div></div>
     </div>
-    <div class="section-title">
-      <p class="eyebrow">Tonight's Startups</p>
+    ${
+      picks.length
+        ? `
+    <div class="portfolio-summary">
+      <div class="head"><span>Your Portfolio</span><span>${formatShort(total)}</span></div>
+      ${picks
+        .map((p) => `<div class="row"><span>${p.startup.name}</span><span>${p.score}/10</span></div>`)
+        .join('')}
+    </div>`
+        : ''
+    }
+    <div class="startups-title">
+      <p class="eyebrow eyebrow-on-grad">Tonight's Startups</p>
     </div>
     <div>
       ${startups
         .map(
-          (s) => `
-        <button class="startup-row" data-id="${s.id}" type="button">
-          <div class="mono mono-sm" style="background:${s.monoBg};color:${s.monoFg}">${s.monogram}</div>
-          <div class="info">
-            <div class="name">${s.name}</div>
-            <div class="sector">${s.sector}</div>
+          (s, i) => `
+        <button class="startup-card" data-id="${s.id}" type="button">
+          <div class="photo ${moodForSector(s.sector)}">
+            <span class="time-badge">${galaSlot(i)}</span>
+            ${ratings[s.id] ? '<span class="rated-check">✓</span>' : ''}
+            <div class="caption">
+              <div class="name">${s.name}</div>
+              <div class="sector">${s.sector}</div>
+            </div>
           </div>
-          ${ratings[s.id] ? '<div class="rated-check">✓</div>' : ''}
         </button>`
         )
         .join('')}
@@ -48,4 +65,5 @@ export function render(container, params, ctx) {
   container.querySelectorAll('[data-id]').forEach((el) => {
     el.addEventListener('click', () => ctx.navigate(`/startup/${el.dataset.id}`));
   });
+  wireAvatar(container, ctx);
 }

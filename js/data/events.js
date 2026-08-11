@@ -11,7 +11,7 @@ export const events = {
       { name: 'Ben Klock', stage: 'The Terrace · 11:30 PM' },
       { name: 'Lena Abrahamsson', stage: 'Rooftop · 02:30 AM' },
     ],
-    readyLabel: 'Opens in 2 days',
+    readyMessage: 'Your ticket is ready. Opens in 2 days.',
     gateCode: 'PLSE-882-991',
   },
   xyz: {
@@ -22,7 +22,7 @@ export const events = {
     venue: { name: 'The Meridian', detail: 'Main Hall' },
     format: { name: 'Invite Only', detail: 'Capacity TBC' },
     lineup: [],
-    readyLabel: 'Opens in 8 days',
-    gateCode: 'PLSE-882-991',
+    readyMessage: 'Your ticket activates in 8 days.',
+    gateCode: 'GIF-XYZ-888',
   },
 };

@@ -4,14 +4,24 @@ export function render(container, params, ctx) {
   container.innerHTML = `
     <div class="login-screen">
       <div class="login-hero">
+        <p class="eyebrow eyebrow-on-grad">Global Impact Forum II</p>
         <p class="h1">Every great institution begins with a single conversation.</p>
         <p class="tagline">Log in to review the shortlist and allocate your investment interest.</p>
+      </div>
+      <div class="login-card">
         <form id="login-form">
-          <input class="field" id="name" placeholder="Full name" autocomplete="name" />
-          <input class="field" id="email" type="email" placeholder="Email address" autocomplete="email" />
-          <input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password" />
+          <label class="field-label" for="name">Full Name<span class="req">*</span></label>
+          <input class="field" id="name" placeholder="e.g Raj Devayani" autocomplete="name" />
+          <label class="field-label" for="email">Email id</label>
+          <input class="field" id="email" type="email" placeholder="rajdev@abc.com" autocomplete="email" />
+          <label class="field-label" for="password">Password</label>
+          <input class="field" id="password" type="password" placeholder="••••••••••" autocomplete="current-password" />
+          <div class="check-row">
+            <input type="checkbox" id="terms" />
+            <label for="terms">Agree all the Terms and Conditions</label>
+          </div>
           <p class="error-text" id="login-error" style="display:none"></p>
-          <button class="btn btn-primary" type="submit" style="margin-top:7px">Start Investing</button>
+          <button class="btn btn-primary" type="submit">Start Investing</button>
         </form>
       </div>
       <div class="login-foot">

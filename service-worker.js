@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gif-ii-v2';
+const CACHE_NAME = 'gif-ii-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   './js/format.js',
   './js/components/bottomNav.js',
   './js/components/confirmModal.js',
+  './js/components/heroTop.js',
   './js/components/icons.js',
   './js/components/profileDrawer.js',
   './js/components/topBar.js',

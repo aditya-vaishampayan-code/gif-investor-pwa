@@ -18,12 +18,12 @@ const routes = [
   { pattern: '/login', view: loginView, chrome: null },
   { pattern: '/', view: tonightView, chrome: { topbar: true, nav: 'tonight' } },
   { pattern: '/gala', view: galaView, chrome: { topbar: false, nav: 'tonight' } },
-  { pattern: '/startup/:id', view: startupDetailView, chrome: null },
-  { pattern: '/rate/:id', view: rateView, chrome: null },
-  { pattern: '/portfolio', view: portfolioView, chrome: null },
+  { pattern: '/startup/:id', view: startupDetailView, chrome: { topbar: false, nav: 'tonight' } },
+  { pattern: '/rate/:id', view: rateView, chrome: { topbar: false, nav: 'tonight' } },
+  { pattern: '/portfolio', view: portfolioView, chrome: { topbar: false, nav: 'tonight' } },
   { pattern: '/agenda', view: agendaView, chrome: { topbar: true, nav: 'agenda' } },
   { pattern: '/tickets', view: ticketsView, chrome: { topbar: true, nav: 'tickets' } },
-  { pattern: '/event/:slug', view: eventDetailView, chrome: { topbar: false, nav: null } },
+  { pattern: '/event/:slug', view: eventDetailView, chrome: { topbar: false, nav: 'tonight' } },
   { pattern: '/admin', view: adminView, chrome: null },
 ];
 

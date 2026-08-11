@@ -1,7 +1,8 @@
 import { getStartup } from '../data/startups.js';
 import { getRatings } from '../state.js';
 import { amountForScore, formatShort } from '../format.js';
-import { chevronLeft } from '../components/icons.js';
+import { arrowLeft } from '../components/icons.js';
+import { avatarMarkup, wireAvatar } from '../components/heroTop.js';
 
 export function render(container, params, ctx) {
   const ratings = getRatings();
@@ -14,14 +15,15 @@ export function render(container, params, ctx) {
 
   container.innerHTML = `
     <div class="rate-top">
-      <button class="back-link" id="back-btn" type="button">${chevronLeft} Back</button>
+      <button class="back-circle" id="back-btn" type="button" aria-label="Back">${arrowLeft}</button>
+      ${avatarMarkup()}
     </div>
     ${
       picks.length === 0
         ? `
       <div class="empty-state">
         <p class="h2">Rate at least one startup to build your portfolio.</p>
-        <a class="btn btn-primary" id="go-gala" style="display:inline-block;width:auto;padding:14px 22px">Browse Startups</a>
+        <button class="btn btn-primary" id="go-gala" type="button" style="display:inline-block;width:auto">Browse Startups</button>
       </div>`
         : `
       <div class="portfolio-total">
@@ -29,7 +31,7 @@ export function render(container, params, ctx) {
         <p class="amt">${formatShort(total)}</p>
         <p class="across">Across ${picks.length} startup${picks.length === 1 ? '' : 's'}</p>
       </div>
-      <div>
+      <div class="pick-list">
         ${picks
           .map(
             (p, i) => `
@@ -50,4 +52,5 @@ export function render(container, params, ctx) {
 
   container.querySelector('#back-btn').addEventListener('click', () => ctx.navigate('/'));
   container.querySelector('#go-gala')?.addEventListener('click', () => ctx.navigate('/gala'));
+  wireAvatar(container, ctx);
 }
