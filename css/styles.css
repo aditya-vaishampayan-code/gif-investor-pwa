@@ -456,12 +456,18 @@ img, svg { display: block; }
 .rate-screen { display: flex; flex-direction: column; min-height: calc(100vh - var(--nav-h)); background: var(--sunset); }
 .rate-top { display: flex; align-items: center; gap: 12px; padding: calc(20px + var(--safe-top)) 20px 8px; justify-content: space-between; }
 .rate-name { text-align: center; padding: 10px 20px 0; font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--white); }
-.rate-star { text-align: center; color: var(--orange); font-size: 14px; padding-top: 8px; }
-.rate-score { text-align: center; padding: 10px 20px 0; }
+.rate-score { text-align: center; padding: 18px 20px 0; }
 .rate-score .num { font-family: var(--font-display); font-weight: 800; font-size: 72px; line-height: 1; color: var(--white); }
 .rate-score .of10 { font-size: 20px; color: var(--white-70); font-weight: 700; }
-.rate-lockins { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--white-70); margin-top: 4px; }
 .rate-amount-pill { display: block; margin: 18px auto 0; background: var(--white); color: var(--red); font-family: var(--font-display); font-weight: 800; font-size: 24px; padding: 12px 26px; border-radius: 999px; width: fit-content; box-shadow: 0 8px 18px rgba(0,0,0,0.2); }
+
+/* ---- invested confirmation ---- */
+.invested-screen { min-height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--sunset); text-align: center; }
+.invested-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-bottom: 16px; }
+.invested-score { display: flex; align-items: baseline; gap: 6px; margin-top: 8px; }
+.invested-score .num { font-family: var(--font-display); font-weight: 800; font-size: 88px; line-height: 1; color: var(--orange); }
+.invested-score .of10 { font-size: 22px; color: var(--white-50); font-weight: 700; }
+.invested-amt { margin-top: 14px; font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--white-70); }
 
 .cash-stack { flex: 1; display: flex; align-items: center; justify-content: center; padding: 26px 20px; position: relative; min-height: 150px; }
 .cash-note {

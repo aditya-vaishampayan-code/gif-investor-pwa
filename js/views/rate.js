@@ -25,11 +25,9 @@ export function render(container, { id }, ctx) {
         ${avatarMarkup()}
       </div>
       <p class="rate-name">${startup.name}</p>
-      <p class="rate-star">★</p>
       <div class="rate-score">
         <span class="num" id="score-num"></span><span class="of10">/10</span>
       </div>
-      <p class="rate-lockins">Total Lock-ins</p>
       <span class="rate-amount-pill" id="amount-label"></span>
       <div class="cash-stack" id="cash-stack"></div>
       <div class="rate-controls">
@@ -63,7 +61,7 @@ export function render(container, { id }, ctx) {
         <div class="amt-big"><span class="sym">$</span><span class="num">${amt}</span></div>
         <div class="foot">
           <span>${noteId(score - 1)}</span>
-          <span>GIF : ${score}</span>
+          <span>GIF · ${score}</span>
         </div>
       </div>`;
   }
@@ -82,7 +80,17 @@ export function render(container, { id }, ctx) {
       amountLabel: formatShort(amountForScore(score)),
       onConfirm: () => {
         lockRating(id, score);
-        ctx.navigate(`/startup/${id}`);
+        container.innerHTML = `
+          <div class="invested-screen">
+            <span class="invested-dot"></span>
+            <p class="eyebrow eyebrow-on-grad">Invested</p>
+            <div class="invested-score">
+              <span class="num">${score}</span><span class="of10">/10</span>
+            </div>
+            <p class="invested-amt">${formatShort(amountForScore(score))}</p>
+          </div>
+        `;
+        setTimeout(() => ctx.navigate(`/startup/${id}`), 1400);
       },
     });
   });
