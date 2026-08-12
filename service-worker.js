@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gif-ii-v4';
+const CACHE_NAME = 'gif-ii-v5';
 
 const PRECACHE_URLS = [
   './',

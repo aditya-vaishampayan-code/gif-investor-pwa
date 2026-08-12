@@ -10,7 +10,7 @@ export function render(container, params, ctx) {
       </div>
       <div class="login-card">
         <form id="login-form">
-          <label class="field-label" for="name">Full Name<span class="req">*</span></label>
+          <label class="field-label caps" for="name">Full Name<span class="req">*</span></label>
           <input class="field" id="name" placeholder="e.g Raj Devayani" autocomplete="name" />
           <label class="field-label" for="email">Email id</label>
           <input class="field" id="email" type="email" placeholder="rajdev@abc.com" autocomplete="email" />
@@ -21,7 +21,7 @@ export function render(container, params, ctx) {
             <label for="terms">Agree all the Terms and Conditions</label>
           </div>
           <p class="error-text" id="login-error" style="display:none"></p>
-          <button class="btn btn-primary" type="submit">Start Investing</button>
+          <button class="btn btn-primary btn-compact" type="submit">Start Investing</button>
         </form>
       </div>
       <div class="login-foot">
