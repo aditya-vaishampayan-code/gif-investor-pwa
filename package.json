@@ -1,0 +1,11 @@
+{
+  "name": "gif-investor-pwa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev-server.mjs 8080"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gif-ii-v5';
+const CACHE_NAME = 'gif-ii-v6';
 
 const PRECACHE_URLS = [
   './',
@@ -33,6 +33,13 @@ const PRECACHE_URLS = [
   './js/views/startupDetail.js',
   './js/views/tickets.js',
   './js/views/tonight.js',
+  './js/views/meetings.js',
+  './js/views/meetingDetail.js',
+  './js/views/davosAdmin.js',
+  './js/davos/util.js',
+  './js/davos/ics.js',
+  './js/davos/store.js',
+  './js/davos/sync.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -56,6 +63,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   const isSameOrigin = url.origin === self.location.origin;
+
+  // Live, per-person data: never cache it here. The app keeps its own offline
+  // copy of the signed-in person's schedule.
+  if (isSameOrigin && url.pathname.startsWith('/api/')) return;
 
   if (isSameOrigin) {
     event.respondWith(
@@ -90,5 +101,21 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => cached)
     )
+  );
+});
+
+// Tapping a schedule-change notification opens (or focuses) the app on that meeting.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(`./index.html${event.notification.data?.url || '#/meetings'}`, self.location.href).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const client = clients.find((c) => c.url.startsWith(self.location.origin));
+      if (client) {
+        client.navigate(target).catch(() => {});
+        return client.focus();
+      }
+      return self.clients.openWindow(target);
+    })
   );
 });

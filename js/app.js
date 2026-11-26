@@ -13,6 +13,10 @@ import { render as agendaView } from './views/agenda.js';
 import { render as ticketsView } from './views/tickets.js';
 import { render as eventDetailView } from './views/eventDetail.js';
 import { render as adminView } from './views/admin.js';
+import { render as meetingsView } from './views/meetings.js';
+import { render as meetingDetailView } from './views/meetingDetail.js';
+import { render as davosAdminView } from './views/davosAdmin.js';
+import { startPolling } from './davos/sync.js';
 
 const routes = [
   { pattern: '/login', view: loginView, chrome: null },
@@ -24,7 +28,11 @@ const routes = [
   { pattern: '/agenda', view: agendaView, chrome: { topbar: true, nav: 'agenda' } },
   { pattern: '/tickets', view: ticketsView, chrome: { topbar: true, nav: 'tickets' } },
   { pattern: '/event/:slug', view: eventDetailView, chrome: { topbar: false, nav: 'tonight' } },
+  { pattern: '/meetings', view: meetingsView, chrome: { topbar: true, nav: 'meetings' } },
+  { pattern: '/meetings/:id', view: meetingDetailView, chrome: { topbar: false, nav: 'meetings' } },
   { pattern: '/admin', view: adminView, chrome: null },
+  // AP Globale Davos team. Has its own passcode, so it skips the investor login.
+  { pattern: '/davos-admin', view: davosAdminView, chrome: null, public: true, wide: true },
 ];
 
 const appView = document.getElementById('app-view');
@@ -87,7 +95,10 @@ function render() {
   const path = currentPath();
   const user = getUser();
 
-  if (!user && path !== '/login') {
+  const match = matchRoute(path);
+  document.body.classList.toggle('wide-shell', Boolean(match?.route.wide));
+
+  if (!user && path !== '/login' && !match?.route.public) {
     navigate('/login');
     return;
   }
@@ -96,7 +107,6 @@ function render() {
     return;
   }
 
-  const match = matchRoute(path);
   if (!match) {
     appView.innerHTML = '<div class="center-msg"><p class="h2">Not found</p></div>';
     hideTopBar(topBarEl);
@@ -111,4 +121,10 @@ function render() {
 }
 
 window.addEventListener('hashchange', render);
+// Re-draw the nav badge when the Davos schedule changes in the background.
+window.addEventListener('davos:updated', () => {
+  const match = matchRoute(currentPath());
+  if (match?.route.chrome) renderBottomNav(bottomNavEl, { active: match.route.chrome.nav });
+});
 render();
+startPolling();

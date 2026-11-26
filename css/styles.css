@@ -695,6 +695,119 @@ input[type=range].score-slider::-moz-range-thumb {
 .center-msg { padding: 80px 32px; text-align: center; color: var(--ink-50); }
 .offline-banner { background: var(--ink); color: var(--white-70); font-size: 12px; text-align: center; padding: 8px; }
 
+/* ---- davos meetings ---- */
+.nav-icon { position: relative; }
+.nav-dot { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); border: 2px solid var(--white); }
+
+.davos-gate { margin-top: 6px; }
+.davos-footnote { text-align: center; font-size: 12px; color: var(--white-70); padding: 18px 32px 28px; }
+
+.davos-account { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 20px 16px; padding: 10px 14px; border-radius: 12px; background: var(--white-14); }
+.davos-account .who { display: flex; flex-direction: column; min-width: 0; }
+.davos-account .name { font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--white); }
+.davos-account .org { font-size: 11.5px; color: var(--white-70); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.davos-link { font-family: var(--font-display); font-weight: 700; font-size: 12px; color: var(--white); text-decoration: underline; text-underline-offset: 3px; flex-shrink: 0; }
+
+.davos-banner { margin: 0 20px 14px; padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--white-70); font-size: 12px; line-height: 1.45; }
+
+.ticket-hero.next-up { display: block; width: calc(100% - 40px); text-align: left; padding: 0 0 4px; }
+.ticket-hero .sub { font-size: 12.5px; color: var(--ink-50); padding: 3px 18px 0; }
+.next-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; padding: 14px 18px; margin-top: 12px; border-top: 1px solid var(--ink-8); }
+.next-grid .lbl { font-family: var(--font-display); font-weight: 700; font-size: 10px; letter-spacing: 0.08em; color: var(--ink-45); margin-bottom: 4px; }
+.next-grid .val { font-family: var(--font-display); font-weight: 800; font-size: 14px; line-height: 1.3; }
+.next-grid .detail { font-size: 11.5px; color: var(--ink-50); margin-top: 2px; }
+
+.mtg-status { display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: 10.5px; letter-spacing: 0.03em; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.mtg-status-confirmed { background: #E3F1EF; color: #2C6B72; }
+.mtg-status-pending { background: #FDEBDD; color: #B4531F; }
+.mtg-status-cancelled { background: #EDEAE7; color: var(--ink-65); }
+.mtg-change { display: inline-block; margin-left: 6px; font-family: var(--font-display); font-weight: 700; font-size: 10.5px; padding: 4px 9px; border-radius: 999px; background: var(--orange); color: var(--white); }
+
+.day-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 20px 6px; scrollbar-width: none; }
+.day-chips::-webkit-scrollbar { display: none; }
+.day-chip { flex-shrink: 0; font-family: var(--font-display); font-weight: 700; font-size: 12.5px; padding: 8px 14px; border-radius: 999px; color: var(--white); border: 1px solid var(--white-30); background: transparent; }
+.day-chip.active { background: var(--white); color: var(--red); border-color: var(--white); }
+
+.davos-day { padding: 18px 20px 0; }
+.davos-timeline { padding-top: 4px; padding-bottom: 6px; }
+.davos-timeline::before { top: 20px; bottom: 20px; }
+.meeting-item { width: 100%; text-align: left; cursor: pointer; }
+.meeting-item .content { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; }
+.meeting-item .title { text-transform: none; letter-spacing: 0; font-size: 15.5px; }
+.meeting-item .desc { margin-top: 1px; }
+.meeting-item .local-time { color: var(--white); opacity: 0.9; }
+.meeting-item .tag-line { margin-top: 7px; }
+.agenda-time-pill small { display: block; font-size: 9.5px; letter-spacing: 0.08em; color: var(--ink-45); font-weight: 700; margin-top: 1px; }
+.meeting-item.is-cancelled { opacity: 0.6; }
+.meeting-item.is-cancelled .title { text-decoration: line-through; }
+
+.davos-actions { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 26px; }
+.davos-actions .btn-outline { border-color: transparent; }
+.davos-sync { text-align: center; font-size: 11.5px; color: var(--white-70); margin-top: 4px; }
+
+.mtg-hero { padding-bottom: 6px; }
+.mtg-hero .name { padding-top: 2px; }
+.mtg-hero .name.struck { text-decoration: line-through; opacity: 0.7; }
+.mtg-changed-note { margin: 0 18px 10px; padding: 8px 12px; border-radius: 10px; background: #FDEBDD; color: #B4531F; font-size: 12px; font-weight: 600; }
+.mtg-when { margin: 14px 0 0; padding: 16px 18px 14px; border-top: 1px solid var(--ink-8); }
+.mtg-when .big { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.1; }
+.mtg-when .big span { font-size: 13px; font-weight: 700; color: var(--ink-45); }
+.mtg-when .local { font-size: 13px; color: var(--ink-65); margin-top: 6px; font-weight: 600; }
+
+.mtg-section { margin: 0 20px 12px; background: var(--white); border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 24px rgba(0,0,0,0.12); }
+.mtg-section .eyebrow { margin-bottom: 8px; }
+.mtg-strong { font-family: var(--font-display); font-weight: 800; font-size: 16px; line-height: 1.3; }
+.mtg-text { font-size: 13.5px; line-height: 1.6; color: var(--ink-65); margin-top: 4px; }
+.mtg-btn { display: block; margin-top: 12px; padding: 12px; font-size: 13.5px; }
+.mtg-contact { display: flex; gap: 10px; }
+.mtg-contact .mtg-btn { flex: 1; }
+.founder-row .you { font-family: var(--font-body); font-weight: 600; font-size: 12px; color: var(--ink-45); }
+
+/* ---- davos admin (wide layout) ---- */
+body.wide-shell { --shell-max: 1180px; }
+.adm { background: var(--white); min-height: 100vh; }
+.adm-head { background: var(--sunset); padding: calc(24px + var(--safe-top)) 24px 22px; color: var(--white); }
+.adm-head .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.adm-head .h1 { color: var(--white); }
+.adm-head .src { font-size: 12.5px; color: var(--white-70); margin-top: 6px; }
+.adm-head .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-tool { font-family: var(--font-display); font-weight: 700; font-size: 12.5px; padding: 9px 14px; border-radius: 999px; background: var(--white); color: var(--ink); }
+.adm-tool.ghost { background: transparent; color: var(--white); border: 1px solid var(--white-50); }
+.adm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 18px; }
+.adm-stat { background: var(--white-14); border-radius: 12px; padding: 12px 14px; }
+.adm-stat .num { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1.1; }
+.adm-stat .lbl { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--white-70); font-weight: 700; }
+.adm-body { padding: 18px 24px 40px; }
+.adm-alert { border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.55; }
+.adm-alert.warn { background: #FDEBDD; color: #8A3C12; }
+.adm-alert.info { background: #E3F1EF; color: #23565C; }
+.adm-alert strong { font-family: var(--font-display); }
+.adm-alert ul { margin: 6px 0 0; padding-left: 18px; }
+.adm-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--ink-12); margin-bottom: 14px; }
+.adm-tab { font-family: var(--font-display); font-weight: 700; font-size: 14px; padding: 10px 14px; color: var(--ink-45); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.adm-tab.active { color: var(--red); border-bottom-color: var(--red); }
+.adm-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.adm-filters .field { margin: 0; padding: 10px 12px; font-size: 13px; width: auto; flex: 1 1 160px; }
+.adm-filters select.field { flex: 0 1 190px; }
+.adm-count { font-size: 12px; color: var(--ink-45); margin-bottom: 8px; }
+.adm-table-wrap { overflow-x: auto; }
+.adm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.adm-table th { text-align: left; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-45); padding: 8px 10px; border-bottom: 1px solid var(--ink-12); white-space: nowrap; }
+.adm-table td { padding: 10px; border-bottom: 1px solid var(--ink-8); vertical-align: top; }
+.adm-table tr.clickable { cursor: pointer; }
+.adm-table tr.clickable:hover td { background: #FBF7F4; }
+.adm-table tr.conflict td:first-child { box-shadow: inset 3px 0 0 var(--orange); }
+.adm-table .sub { color: var(--ink-45); font-size: 12px; margin-top: 2px; }
+.adm-table .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.adm-table tr.expand td { background: #FBF7F4; }
+.adm-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-person { background: var(--white); border: 1px solid var(--ink-12); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+.adm-link { color: var(--red); font-weight: 600; }
+@media (max-width: 720px) {
+  .adm-table .hide-sm { display: none; }
+  .adm-head, .adm-body { padding-left: 16px; padding-right: 16px; }
+}
+
 @media (min-width: 481px) {
   body { padding: 24px 0; }
   #shell { min-height: calc(100vh - 48px); border-radius: 20px; overflow: hidden; }
