@@ -11,15 +11,29 @@ export function render(container, params, ctx) {
   const mount = ++mountSeq;
   const alive = () => mount === mountSeq && location.hash.replace(/^#/, '') === '/meetings';
 
+  // Everything the schedule's markup depends on. The minute-by-minute poll only
+  // rebuilds the page when this changes, so focus and reading position survive.
+  let lastKey = null;
+  const renderKey = (state) =>
+    JSON.stringify([!!getSession(), getCache()?.version, Object.keys(getUnseen()).sort(), !!state.error || navigator.onLine === false, selectedDay]);
+
   const draw = (state = {}) => {
     if (!alive()) return;
+    lastKey = renderKey(state);
     if (!getSession()) drawGate(container, ctx, state.message, draw);
     else drawSchedule(container, ctx, state, draw);
   };
 
   const onUpdated = (e) => {
     if (!alive()) return cleanup();
-    draw({ error: e.detail?.ok === false ? e.detail.error : null });
+    const state = { error: e.detail?.ok === false ? e.detail.error : null };
+    if (renderKey(state) === lastKey) {
+      const sync = container.querySelector('#davos-sync');
+      const cache = getCache();
+      if (sync && cache) sync.textContent = syncText(cache);
+      return;
+    }
+    draw(state);
   };
   const onSignedOut = (e) => {
     if (!alive()) return cleanup();
@@ -36,11 +50,13 @@ export function render(container, params, ctx) {
   if (getSession()) refresh().catch(() => {});
 }
 
+const syncText = (cache) => `Last updated ${clockTime(cache.fetchedAt)} · refreshes every minute while the app is open`;
+
 function header(subtitle) {
   return `
     <div class="section-title on-grad">
-      <p class="h1">Davos Meetings</p>
-      <p class="muted" style="margin-top:6px;font-size:13px">${esc(subtitle)}</p>
+      <h1 class="h1">Davos Meetings</h1>
+      <p class="muted" style="margin-top:6px;font-size:0.8125rem">${esc(subtitle)}</p>
     </div>`;
 }
 
@@ -49,16 +65,16 @@ function drawGate(container, ctx, message, redraw) {
   container.innerHTML = `
     ${header(EVENT_LABEL)}
     <div class="login-card davos-gate">
-      <p class="h3" style="margin-bottom:6px">See your meetings</p>
-      <p class="muted" style="font-size:13px;line-height:1.55;margin-bottom:18px">
+      <h2 class="h3" style="margin-bottom:6px">See your meetings</h2>
+      <p class="muted" style="font-size:0.8125rem;line-height:1.55;margin-bottom:18px">
         Use the email and access code the AP Globale Davos team sent you. Only meetings you are invited to are shown.
       </p>
       <form id="davos-gate-form" novalidate>
         <label class="field-label" for="davos-email">Email</label>
-        <input class="field" id="davos-email" type="email" autocomplete="email" inputmode="email" value="${esc(user?.email || '')}" />
+        <input class="field" id="davos-email" type="email" autocomplete="email" inputmode="email" required aria-describedby="davos-gate-error" value="${esc(user?.email || '')}" />
         <label class="field-label" for="davos-code">Access code</label>
-        <input class="field" id="davos-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="e.g. AP-7K2Q9X" />
-        <p class="error-text" id="davos-gate-error" ${message ? '' : 'style="display:none"'}>${esc(message || '')}</p>
+        <input class="field" id="davos-code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required aria-describedby="davos-gate-error" placeholder="e.g. AP-7K2Q9X" />
+        <p class="error-text" id="davos-gate-error" role="alert" ${message ? '' : 'hidden'}>${esc(message || '')}</p>
         <button class="btn btn-primary btn-compact" type="submit" id="davos-gate-submit">View my meetings</button>
       </form>
     </div>
@@ -68,13 +84,20 @@ function drawGate(container, ctx, message, redraw) {
   const form = container.querySelector('#davos-gate-form');
   const errorEl = container.querySelector('#davos-gate-error');
   const submit = container.querySelector('#davos-gate-submit');
+  const emailEl = container.querySelector('#davos-email');
+  const codeEl = container.querySelector('#davos-code');
+  const showError = (text, fields) => {
+    errorEl.textContent = text;
+    errorEl.hidden = false;
+    [emailEl, codeEl].forEach((f) => f.setAttribute('aria-invalid', String(fields.includes(f))));
+    (fields[0] || codeEl).focus();
+  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = container.querySelector('#davos-email').value.trim();
-    const code = container.querySelector('#davos-code').value.trim();
+    const email = emailEl.value.trim();
+    const code = codeEl.value.trim();
     if (!email || !code) {
-      errorEl.textContent = 'Enter your email and access code.';
-      errorEl.style.display = 'block';
+      showError('Enter your email and access code.', [!email && emailEl, !code && codeEl].filter(Boolean));
       return;
     }
     submit.disabled = true;
@@ -83,8 +106,10 @@ function drawGate(container, ctx, message, redraw) {
       await signIn(email, code);
       redraw();
     } catch (err) {
-      errorEl.textContent = err.status ? err.message : 'Couldn’t reach the server. Check your connection and try again.';
-      errorEl.style.display = 'block';
+      showError(
+        err.status ? err.message : 'Couldn’t reach the server. Check your connection and try again.',
+        err.status === 401 ? [codeEl, emailEl] : []
+      );
       submit.disabled = false;
       submit.textContent = 'View my meetings';
     }
@@ -114,7 +139,7 @@ function drawSchedule(container, ctx, state, redraw) {
   const requester = session.requester || {};
 
   if (state.loading) {
-    container.innerHTML = `${header(EVENT_LABEL)}<div class="center-msg" style="color:var(--white-70)">Loading your meetings…</div>`;
+    container.innerHTML = `${header(EVENT_LABEL)}<div class="center-msg" style="color:var(--on-grad-2)">Loading your meetings…</div>`;
     return;
   }
 
@@ -166,21 +191,23 @@ function drawSchedule(container, ctx, state, redraw) {
     ${
       days.length > 1
         ? `
-    <div class="day-chips" role="tablist">
-      <button class="day-chip${selectedDay === 'all' ? ' active' : ''}" data-day="all" type="button">All</button>
-      ${days
-        .map((d) => `<button class="day-chip${selectedDay === d ? ' active' : ''}" data-day="${d}" type="button">${esc(dayLabel(d))}</button>`)
+    <div class="day-chips" role="group" aria-label="Show meetings for">
+      ${[['all', 'All days', 'All'], ...days.map((d) => [d, dayLabel(d, 'long'), dayLabel(d)])]
+        .map(
+          ([key, full, short]) =>
+            `<button class="day-chip${selectedDay === key ? ' active' : ''}" data-day="${key}" type="button" aria-pressed="${selectedDay === key}" aria-label="${esc(full)}">${esc(short)}</button>`
+        )
         .join('')}
     </div>`
         : ''
     }
     ${
       meetings.length === 0
-        ? `<div class="empty-state"><p class="h2">No meetings yet</p><p>The AP Globale Davos team is still lining up your meetings. They’ll appear here as soon as they’re scheduled.</p></div>`
+        ? `<div class="empty-state"><h2 class="h2">No meetings yet</h2><p>The AP Globale Davos team is still lining up your meetings. They’ll appear here as soon as they’re scheduled.</p></div>`
         : groups
             .map(
               (g) => `
-      <p class="eyebrow eyebrow-on-grad davos-day">${esc(dayLabel(g.day, 'long'))}</p>
+      <h2 class="eyebrow eyebrow-on-grad davos-day">${esc(dayLabel(g.day, 'long'))}</h2>
       <div class="agenda-timeline davos-timeline">
         ${g.items
           .map((m) => {
@@ -206,18 +233,27 @@ function drawSchedule(container, ctx, state, redraw) {
       ${active.length ? `<button class="btn btn-primary" id="davos-ics-all" type="button">Add all to calendar</button>` : ''}
       ${
         notifSupported
-          ? `<button class="btn btn-outline" id="davos-alerts" type="button">${notifOn ? 'Change alerts: on' : 'Turn on change alerts'}</button>`
+          ? `<button class="btn btn-outline" id="davos-alerts" type="button" aria-pressed="${notifOn}" aria-describedby="davos-alerts-note">${notifOn ? 'Change alerts on · Turn off' : 'Alert me when a meeting changes'}</button>
+             <p class="davos-sync" id="davos-alerts-note">${
+               state.alertsBlocked
+                 ? 'Notifications are blocked for this app. Allow them in your browser or phone settings, then try again.'
+                 : 'Alerts arrive while the app is open or running in the background.'
+             }</p>`
           : ''
       }
-      <p class="davos-sync">${
-        cache ? `Last updated ${esc(clockTime(cache.fetchedAt))} · refreshes every minute while the app is open` : ''
-      }</p>
+      <p class="davos-sync" id="davos-sync">${cache ? esc(syncText(cache)) : ''}</p>
     </div>
   `;
 
+  // Rebuilding the markup drops focus; put it back on the control that was used.
+  const redrawKeeping = (selector, next = {}) => {
+    redraw(next);
+    container.querySelector(selector)?.focus();
+  };
+
   container.querySelector('#davos-signout').addEventListener('click', () => {
     clearDavos();
-    redraw();
+    redrawKeeping('#davos-email');
   });
   container.querySelectorAll('[data-id]').forEach((el) =>
     el.addEventListener('click', () => ctx.navigate(`/meetings/${encodeURIComponent(el.dataset.id)}`))
@@ -225,18 +261,17 @@ function drawSchedule(container, ctx, state, redraw) {
   container.querySelectorAll('[data-day]').forEach((el) =>
     el.addEventListener('click', () => {
       selectedDay = el.dataset.day;
-      redraw();
+      redrawKeeping(`[data-day="${selectedDay}"]`);
     })
   );
   container.querySelector('#davos-ics-all')?.addEventListener('click', () => downloadIcs(active, 'davos-meetings.ics'));
   container.querySelector('#davos-alerts')?.addEventListener('click', async () => {
     if (notifOn) {
       setAlerts(false);
-      return redraw();
+      return redrawKeeping('#davos-alerts');
     }
     const result = await enableAlerts();
     if (result === 'granted') setAlerts(true);
-    else if (result === 'denied') alert('Notifications are blocked for this app. Allow them in your browser or phone settings, then try again.');
-    redraw();
+    redrawKeeping('#davos-alerts', { alertsBlocked: result === 'denied' });
   });
 }

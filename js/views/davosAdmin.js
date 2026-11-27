@@ -5,6 +5,7 @@ import { esc, dayKey, dayLabel, eventTime, clockTime, STATUS_LABEL, EVENT_LABEL 
 // edited; this page shows what the app is serving and flags problems.
 
 const TOKEN_KEY = 'davos_admin_token';
+const TABS = [['meetings', 'Meetings'], ['requesters', 'Delegates'], ['ministers', 'Ministers']];
 const ui = { tab: 'meetings', day: 'all', status: 'all', minister: 'all', requester: 'all', q: '', open: null };
 
 const getToken = () => {
@@ -33,14 +34,14 @@ function drawLogin(container, message = '') {
     <div class="login-screen">
       <div class="login-hero">
         <p class="eyebrow eyebrow-on-grad">AP Globale Davos team</p>
-        <p class="h1">Meetings admin</p>
+        <h1 class="h1">Meetings admin</h1>
         <p class="tagline">${esc(EVENT_LABEL)}</p>
       </div>
       <div class="login-card" style="max-width:420px;width:calc(100% - 44px);margin:0 auto">
         <form id="adm-login" novalidate>
           <label class="field-label" for="adm-pass">Admin passcode</label>
-          <input class="field" id="adm-pass" type="password" autocomplete="current-password" />
-          <p class="error-text" id="adm-error" ${message ? '' : 'style="display:none"'}>${esc(message)}</p>
+          <input class="field" id="adm-pass" type="password" autocomplete="current-password" required aria-describedby="adm-error" />
+          <p class="error-text" id="adm-error" role="alert" ${message ? '' : 'hidden'}>${esc(message)}</p>
           <button class="btn btn-primary btn-compact" type="submit">Open admin</button>
         </form>
       </div>
@@ -53,15 +54,18 @@ function drawLogin(container, message = '') {
       setToken(token);
       load(container);
     } catch (err) {
-      errorEl.textContent = err.status ? err.message : 'Couldn’t reach the server.';
-      errorEl.style.display = 'block';
+      errorEl.textContent = err.status ? err.message : 'Couldn’t reach the server. Check your connection and try again.';
+      errorEl.hidden = false;
+      const pass = container.querySelector('#adm-pass');
+      pass.setAttribute('aria-invalid', String(err.status === 401));
+      pass.focus();
     }
   });
 }
 
 async function load(container) {
   if (!container.querySelector('.adm')) {
-    container.innerHTML = '<div class="center-msg" style="color:var(--white-70)">Loading…</div>';
+    container.innerHTML = '<div class="center-msg" style="color:var(--on-grad-2)">Loading…</div>';
   }
   try {
     const data = await api.admin(getToken());
@@ -116,34 +120,37 @@ function draw(container, data) {
   const ministers = data.ministers.filter((m) => !q || [m.name, m.title, m.country, m.id].join(' ').toLowerCase().includes(q));
   const ministerMeetings = (id) => data.meetings.filter((m) => m.ministerIds.includes(id)).length;
 
-  const select = (id, value, options) =>
-    `<select class="field" id="${id}">${options.map(([v, l]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const select = (id, label, value, options) =>
+    `<label class="sr-only" for="${id}">${esc(label)}</label><select class="field" id="${id}">${options.map(([v, l]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const search = (label, placeholder) =>
+    `<label class="sr-only" for="adm-q">${esc(label)}</label><input class="field" id="adm-q" type="search" placeholder="${esc(placeholder)}" value="${esc(ui.q)}" />`;
 
   const meetingsTab = `
     <div class="adm-filters">
-      <input class="field" id="adm-q" placeholder="Search minister, delegate, organisation, venue…" value="${esc(ui.q)}" />
-      ${select('adm-day', ui.day, [['all', 'All days'], ...days.map((d) => [d, dayLabel(d, 'long')])])}
-      ${select('adm-status', ui.status, [['all', 'All statuses'], ['confirmed', 'Confirmed'], ['pending', 'Pending'], ['cancelled', 'Cancelled']])}
-      ${select('adm-minister', ui.minister, [['all', 'All ministers'], ...data.ministers.map((m) => [m.id, m.name])])}
-      ${ui.requester !== 'all' ? `<button class="adm-tool" id="adm-clear-req" type="button">Delegate: ${esc(requesterById.get(ui.requester)?.name || ui.requester)} ✕</button>` : ''}
+      ${search('Search meetings', 'Search minister, delegate, organisation, venue…')}
+      ${select('adm-day', 'Day', ui.day, [['all', 'All days'], ...days.map((d) => [d, dayLabel(d, 'long')])])}
+      ${select('adm-status', 'Status', ui.status, [['all', 'All statuses'], ['confirmed', 'Confirmed'], ['pending', 'Pending'], ['cancelled', 'Cancelled']])}
+      ${select('adm-minister', 'Minister', ui.minister, [['all', 'All ministers'], ...data.ministers.map((m) => [m.id, m.name])])}
+      ${ui.requester !== 'all' ? `<button class="adm-tool" id="adm-clear-req" type="button">Delegate: ${esc(requesterById.get(ui.requester)?.name || ui.requester)} · Clear</button>` : ''}
     </div>
-    <p class="adm-count">${meetings.length} of ${data.meetings.length} meetings · click a row to see the delegation</p>
+    <p class="adm-count" role="status">${meetings.length} of ${data.meetings.length} meetings · select a meeting to see its delegation</p>
     <div class="adm-table-wrap"><table class="adm-table">
-      <thead><tr><th>When (CET)</th><th>Minister</th><th class="hide-sm">Venue</th><th>Delegates</th><th>Status</th></tr></thead>
+      <caption class="sr-only">Meetings</caption>
+      <thead><tr><th scope="col">When (CET)</th><th scope="col">Minister</th><th scope="col" class="hide-sm">Venue</th><th scope="col">Delegates</th><th scope="col">Status</th></tr></thead>
       <tbody>
         ${meetings
           .map(
             (m) => `
-          <tr class="clickable${conflictIds.has(m.id) ? ' conflict' : ''}" data-open="${esc(m.id)}">
-            <td><strong>${esc(dayLabel(dayKey(m.start)))}</strong> ${esc(eventTime(m.start))}–${esc(eventTime(m.end))}<div class="sub">${esc(m.id)}${conflictIds.has(m.id) ? ' · double booking' : ''}</div></td>
+          <tr class="clickable" data-open="${esc(m.id)}">
+            <td><button class="adm-row-toggle" type="button" aria-expanded="${ui.open === m.id}" aria-controls="adm-exp-${esc(m.id)}"><strong>${esc(dayLabel(dayKey(m.start)))}</strong> ${esc(eventTime(m.start))}–${esc(eventTime(m.end))}</button><div class="sub">${esc(m.id)}</div></td>
             <td>${esc(names(m.ministerIds, ministerById))}<div class="sub">${esc(m.topic)}</div></td>
             <td class="hide-sm">${esc(m.venue)}<div class="sub">${esc(m.room)}</div></td>
             <td>${m.requesterIds.length}</td>
-            <td><span class="mtg-status mtg-status-${esc(m.status)}">${esc(STATUS_LABEL[m.status])}</span></td>
+            <td><span class="mtg-status mtg-status-${esc(m.status)}">${esc(STATUS_LABEL[m.status])}</span>${conflictIds.has(m.id) ? '<span class="adm-flag">Double booking</span>' : ''}</td>
           </tr>
           ${
             ui.open === m.id
-              ? `<tr class="expand"><td colspan="5">
+              ? `<tr class="expand" id="adm-exp-${esc(m.id)}"><td colspan="5">
                   <div class="adm-people">${m.requesterIds
                     .map((id) => {
                       const r = requesterById.get(id);
@@ -161,10 +168,11 @@ function draw(container, data) {
     </table></div>`;
 
   const requestersTab = `
-    <div class="adm-filters"><input class="field" id="adm-q" placeholder="Search name, email, organisation…" value="${esc(ui.q)}" /></div>
-    <p class="adm-count">${requesters.length} of ${data.requesters.length} delegates · access codes are what each person signs in with</p>
+    <div class="adm-filters">${search('Search delegates', 'Search name, email, organisation…')}</div>
+    <p class="adm-count" role="status">${requesters.length} of ${data.requesters.length} delegates · access codes are what each person signs in with</p>
     <div class="adm-table-wrap"><table class="adm-table">
-      <thead><tr><th>Delegate</th><th class="hide-sm">Email</th><th>Access code</th><th>Meetings</th></tr></thead>
+      <caption class="sr-only">Delegates</caption>
+      <thead><tr><th scope="col">Delegate</th><th scope="col" class="hide-sm">Email</th><th scope="col">Access code</th><th scope="col">Meetings</th></tr></thead>
       <tbody>${requesters
         .map(
           (r) => `
@@ -172,23 +180,24 @@ function draw(container, data) {
           <td>${esc(r.name)}<div class="sub">${esc(r.organisation)} · ${esc(r.id)}</div></td>
           <td class="hide-sm">${esc(r.email)}</td>
           <td class="code">${esc(r.accessCode || '—')}</td>
-          <td>${r.meetingCount ? `<a class="adm-link" href="#" data-req="${esc(r.id)}">${r.meetingCount}</a>` : '0'}</td>
+          <td>${r.meetingCount ? `<button class="adm-link" type="button" data-req="${esc(r.id)}" aria-label="${r.meetingCount} meetings for ${esc(r.name)}">${r.meetingCount}</button>` : '0'}</td>
         </tr>`
         )
         .join('')}</tbody>
     </table></div>`;
 
   const ministersTab = `
-    <div class="adm-filters"><input class="field" id="adm-q" placeholder="Search minister or country…" value="${esc(ui.q)}" /></div>
+    <div class="adm-filters">${search('Search ministers', 'Search minister or country…')}</div>
     <div class="adm-table-wrap"><table class="adm-table">
-      <thead><tr><th>Minister</th><th class="hide-sm">Ministry</th><th>Meetings</th></tr></thead>
+      <caption class="sr-only">Ministers</caption>
+      <thead><tr><th scope="col">Minister</th><th scope="col" class="hide-sm">Ministry</th><th scope="col">Meetings</th></tr></thead>
       <tbody>${ministers
         .map(
           (m) => `
         <tr>
           <td>${esc(m.name)}<div class="sub">${esc([m.title, m.country].filter(Boolean).join(' · '))} · ${esc(m.id)}</div></td>
           <td class="hide-sm">${esc(m.ministry)}</td>
-          <td><a class="adm-link" href="#" data-min="${esc(m.id)}">${ministerMeetings(m.id)}</a></td>
+          <td><button class="adm-link" type="button" data-min="${esc(m.id)}" aria-label="${ministerMeetings(m.id)} meetings with ${esc(m.name)}">${ministerMeetings(m.id)}</button></td>
         </tr>`
         )
         .join('')}</tbody>
@@ -200,7 +209,7 @@ function draw(container, data) {
         <div class="row">
           <div>
             <p class="eyebrow eyebrow-on-grad">AP Globale Davos team</p>
-            <p class="h1">Meetings admin</p>
+            <h1 class="h1">Meetings admin</h1>
             <p class="src">${data.source === 'google-sheet' ? 'Source: Google Sheet' : 'Source: sample data (no sheet connected yet)'} · synced ${esc(clockTime(data.syncedAt))}${data.stale ? ' · sheet unreachable, showing last good copy' : ''}</p>
           </div>
           <div class="tools">
@@ -231,12 +240,15 @@ function draw(container, data) {
             : ''
         }
         <div class="adm-alert info">To add or change a meeting, edit the Google Sheet. Changes reach delegates’ phones within about a minute and a half.</div>
-        <div class="adm-tabs">
-          ${[['meetings', 'Meetings'], ['requesters', 'Delegates'], ['ministers', 'Ministers']]
-            .map(([k, l]) => `<button class="adm-tab${ui.tab === k ? ' active' : ''}" data-tab="${k}" type="button">${l}</button>`)
-            .join('')}
+        <div class="adm-tabs" role="tablist" aria-label="Admin views">
+          ${TABS.map(
+            ([k, l]) =>
+              `<button class="adm-tab${ui.tab === k ? ' active' : ''}" data-tab="${k}" id="adm-tab-${k}" type="button" role="tab" aria-selected="${ui.tab === k}" aria-controls="adm-panel" tabindex="${ui.tab === k ? 0 : -1}">${l}</button>`
+          ).join('')}
         </div>
-        ${ui.tab === 'meetings' ? meetingsTab : ui.tab === 'requesters' ? requestersTab : ministersTab}
+        <div id="adm-panel" role="tabpanel" aria-labelledby="adm-tab-${ui.tab}">
+          ${ui.tab === 'meetings' ? meetingsTab : ui.tab === 'requesters' ? requestersTab : ministersTab}
+        </div>
       </div>
     </div>`;
 
@@ -257,43 +269,53 @@ function draw(container, data) {
     input.focus();
     input.setSelectionRange(pos, pos);
   });
+  // Every change rebuilds the markup; put keyboard focus back where it was.
+  const redrawFocus = (selector) => {
+    redraw();
+    container.querySelector(selector)?.focus();
+  };
+
   [['#adm-day', 'day'], ['#adm-status', 'status'], ['#adm-minister', 'minister']].forEach(([sel, key]) =>
     on(sel, 'change', (e) => {
       ui[key] = e.target.value;
-      redraw();
+      redrawFocus(sel);
     })
   );
   on('#adm-clear-req', 'click', () => {
     ui.requester = 'all';
-    redraw();
+    redrawFocus('#adm-q');
   });
-  container.querySelectorAll('[data-tab]').forEach((el) =>
-    el.addEventListener('click', () => {
-      ui.tab = el.dataset.tab;
-      ui.q = '';
-      redraw();
-    })
-  );
+  const selectTab = (key) => {
+    ui.tab = key;
+    ui.q = '';
+    redrawFocus(`#adm-tab-${key}`);
+  };
+  container.querySelectorAll('[data-tab]').forEach((el) => {
+    el.addEventListener('click', () => selectTab(el.dataset.tab));
+    el.addEventListener('keydown', (e) => {
+      const keys = TABS.map(([k]) => k);
+      const i = keys.indexOf(el.dataset.tab);
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: keys.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      selectTab(keys[(next + keys.length) % keys.length]);
+    });
+  });
+  // The whole row is clickable with a mouse; the button in its first cell is
+  // the keyboard and screen-reader control (its click bubbles to the row).
   container.querySelectorAll('[data-open]').forEach((el) =>
     el.addEventListener('click', () => {
-      ui.open = ui.open === el.dataset.open ? null : el.dataset.open;
-      redraw();
+      const id = el.dataset.open;
+      ui.open = ui.open === id ? null : id;
+      redrawFocus(`[data-open="${CSS.escape(id)}"] .adm-row-toggle`);
     })
   );
-  container.querySelectorAll('[data-req]').forEach((el) =>
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      Object.assign(ui, { tab: 'meetings', requester: el.dataset.req, minister: 'all', day: 'all', status: 'all', q: '' });
-      redraw();
-    })
-  );
-  container.querySelectorAll('[data-min]').forEach((el) =>
-    el.addEventListener('click', (e) => {
-      e.preventDefault();
-      Object.assign(ui, { tab: 'meetings', minister: el.dataset.min, requester: 'all', day: 'all', status: 'all', q: '' });
-      redraw();
-    })
-  );
+  const drill = (patch) => {
+    Object.assign(ui, { tab: 'meetings', requester: 'all', minister: 'all', day: 'all', status: 'all', q: '', open: null }, patch);
+    redrawFocus('#adm-tab-meetings');
+  };
+  container.querySelectorAll('[data-req]').forEach((el) => el.addEventListener('click', () => drill({ requester: el.dataset.req })));
+  container.querySelectorAll('[data-min]').forEach((el) => el.addEventListener('click', () => drill({ minister: el.dataset.min })));
 }
 
 function exportCsv(data, ministerById, requesterById) {

@@ -50,7 +50,7 @@ export function render(container, { slug }, ctx) {
           .map(
             (l, i) => `
           <div class="lineup-row">
-            <div class="mono mono-sm" style="background:${i % 2 === 0 ? 'var(--orange)' : 'var(--ink)'};color:#fff">${initials(l.name)}</div>
+            <div class="mono mono-sm" style="background:${i % 2 === 0 ? 'var(--orange-text)' : 'var(--ink)'};color:#fff">${initials(l.name)}</div>
             <div class="info">
               <div class="name">${l.name}</div>
               <div class="stage">${l.stage}</div>

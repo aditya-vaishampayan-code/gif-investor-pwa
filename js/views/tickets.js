@@ -8,7 +8,7 @@ export function render(container, params, ctx) {
   container.innerHTML = `
     <div class="section-title on-grad">
       <p class="h1">My Tickets</p>
-      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--white-70)">${tickets.length} Upcoming Events</p>
+      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--on-grad-2)">${tickets.length} Upcoming Events</p>
     </div>
     ${
       live

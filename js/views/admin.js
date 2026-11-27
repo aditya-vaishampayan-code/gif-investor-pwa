@@ -23,7 +23,7 @@ export function render(container, params, ctx) {
     </div>
     <div class="section-title on-grad" style="padding-top:0">
       <p class="h1">Live Leaderboard</p>
-      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--white-70)">State of the room.</p>
+      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--on-grad-2)">State of the room.</p>
     </div>
     <div class="raters-strip">
       <div class="num">${totalRaters}</div>

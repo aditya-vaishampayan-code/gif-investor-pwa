@@ -5,7 +5,7 @@ export function render(container, params, ctx) {
   container.innerHTML = `
     <div class="section-title on-grad">
       <p class="h1">Forum Day Agenda</p>
-      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--white-70)">Full schedule · Startup pitches &amp; events</p>
+      <p class="muted" style="margin-top:6px;font-size:13px;color:var(--on-grad-2)">Full schedule · Startup pitches &amp; events</p>
     </div>
     <div class="agenda-timeline">
       ${agenda

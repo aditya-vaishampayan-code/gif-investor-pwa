@@ -41,7 +41,7 @@ export function render(container, { id }, ctx) {
           .map(
             (f, i) => `
           <div class="founder-row">
-            <div class="mono mono-sm" style="background:${i % 2 === 0 ? 'var(--orange)' : 'var(--ink)'};color:#fff">${initials(f.name)}</div>
+            <div class="mono mono-sm" style="background:${i % 2 === 0 ? 'var(--orange-text)' : 'var(--ink)'};color:#fff">${initials(f.name)}</div>
             <div class="info">
               <div class="name">${f.name}</div>
               <div class="role">${f.role}</div>
